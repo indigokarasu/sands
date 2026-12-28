@@ -10,7 +10,7 @@ includes:
 - templates/**
 metadata:
   author: Indigo Karasu (indigokarasu)
-  version: "2.5.1"
+  version: "2.6.0"
   activation:
     requires_tools: ["workspace_mcp"]
     fallback_for_tools: ["google_api_fallback"]
@@ -243,6 +243,7 @@ Sands does not update itself. See `references/updating.md`.
 ## What Sands touches
 
 - **Google Calendar** — reads with the account the user signed in with. Creates, changes and deletes events only through the event commands the user gives.
+- **The Calendar app's store on a Mac, or a SQLite copy of a calendar**: read by `scripts/sands_connector.py` only if the user names it in the connector's options. Opened read-only.
 - **Google Routes and Places** — gets the addresses of events and the departure point, to work out travel time. Used only if `GOOGLE_PLACES_API_KEY` or `google_places_api_key` is set. The departure point can come from the location noted in `$HERMES_HOME/memories/USER.md`.
 - **Local files** — keeps its config, evidence and journals in `$SANDS_DATA_DIR` (or `$HERMES_HOME/commons/data/ocas-sands`) and `$HERMES_HOME/commons/journals/ocas-sands`, and writes a brief or a scan result to `/tmp` for the next step to read. They hold event titles, times and places.
 - **Chronicle** — off by default. See `references/chronicle_sync.md`.

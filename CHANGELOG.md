@@ -1,3 +1,20 @@
+## [2.6.0] - 2026-12-28
+
+### Added
+- The connector reads a calendar that is already on the computer. `mac` reads the Calendar app's store with the calendars of every account, and `db` reads a SQLite database with one row per event. Neither needs a Google sign-in.
+- It says who comes and what you answered, such as "Robin (declined)" and "waiting for your answer". In someone else's calendar the answer is shown as theirs.
+- "Next" and "last" in a search put the right date first. Other searches put what lies ahead first, soonest first.
+- `time_zone` sets the zone that times are given in.
+- `days_back` and `days_ahead` take `"all"`.
+- It tells Chronicle to go by date and to show one result per title, how far back it reaches, and how many events it leaves out. Chronicle 5.17.0 and older ignore this.
+
+### Changed
+- Times are in words: "Tuesday 2027-01-05, 9:00 AM to 10:00 AM". An event from another time zone has both times. Record ids and the `when` field stay as they were. Chronicle embeds the changed texts again by itself.
+- A file of events is read back to its first event. It used to stop at 540 days. Google keeps 540 days, and so do suggested facts everywhere.
+- The connector asks Google only for what changed since the last read, and reads everything once a day.
+- It refuses a misspelt option. A name in `skip_calendars` that matches no calendar shows up in `health`, and capital letters no longer matter there.
+- It keeps up to 30,000 characters of an event's description. The limit was 4,000.
+
 ## [2.5.1] - 2026-12-27
 
 ### Changed

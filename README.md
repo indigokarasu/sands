@@ -5,7 +5,7 @@
 Calendar management. Use for viewing, querying, creating, modifying, deleting, or analyzing calendar events. Handles natural-language scheduling, conflict detection with flexibility classification, free slot finding, travel time between appointments, recurring event management, and daily schedule briefings for Vesper. Do not use for reminders without calendar context, task management, or general time/timezone questions.
 
 **Skill name:** `ocas-sands`
-**Version:** 2.5.1
+**Version:** 2.6.0
 **Type:** 
 **Layer:** productivity
 **Author:** Indigo Karasu
@@ -40,6 +40,7 @@ Calendar management. Use for viewing, querying, creating, modifying, deleting, o
 ## 🔒 What it uses
 
 - **Google Calendar**, with the account you signed in with. It changes events only when you ask.
+- **The Calendar app's store on a Mac**, only if you set `mac` for the connector. Sands opens it read-only.
 - **Google Routes and Places**, only if you set an API key. They get the addresses of your events and where you leave from.
 - **Background jobs**: a morning and an evening brief, a conflict scan and a travel check. None runs until you say which ones you want, and they only read the calendar.
 - **Chronicle**: off until you turn it on. Medical appointments are left out unless you ask for them.
@@ -58,13 +59,37 @@ Sands needs an agent with calendar tools to schedule things, but anything can re
 python3 scripts/sands_connector.py search '{"query": "dentist"}' --options '{"events": "/path/to/events.json"}'
 ```
 
-`events` is a file of Google Calendar events. To read the calendars live instead, give a Google sign-in file, which holds `client_id`, `client_secret` and `refresh_token`. Read-only access to Calendar is enough:
+Each event comes with its time in words, such as "Tuesday 2027-01-05, 9:00 AM to 10:00 AM", and with who comes and what you answered. Ask for "next dentist" or "last haircut" and the right date comes first.
+
+It reads one of these:
+
+| Option | What it is |
+|---|---|
+| `events` | a file of Google Calendar events |
+| `google` | your calendars at Google, live. Needs a sign-in file with `client_id`, `client_secret` and `refresh_token`. Read-only access to Calendar is enough |
+| `mac` | the Calendar app's own store on a Mac, with the calendars of every account in it. No sign-in |
+| `db` | a SQLite database with one row per event |
 
 ```json
 {"google": {"credentials": "/path/to/google.json", "calendars": {"personal": "primary"}}, "home": ["Exampleton"]}
 ```
 
-`home` names the places that are not a trip, and `skip_calendars` the calendars to leave out of everything. The other methods are `get`, `changes`, `propose`, `health` and `describe`. They are the connector interface of [Chronicle](https://github.com/indigokarasu/chronicle-agent-context-and-memory/blob/main/docs/connectors.md), so Chronicle can search your calendar together with everything else it knows, from Hermes, Claude or any other agent. `propose` suggests trips and personal events for memory, and medical appointments only when you ask for them with `"propose": ["travel", "personal", "medical"]`. Chronicle keeps each suggestion for review. Sands works without Chronicle.
+```json
+{"mac": true, "time_zone": "Europe/Paris", "skip_calendars": ["Work"]}
+```
+
+`mac` needs Full Disk Access for the program that runs it. macOS asks for that in System Settings, under Privacy & Security. You can also give it the path of a copy of the store.
+
+These work with all four:
+
+- `skip_calendars` leaves calendars out of everything, by the name each source gives them. With `mac`, the name of an account leaves out all of its calendars.
+- `days_back` and `days_ahead` say how much to read, in days or `"all"`. Without them it reads everything in the past and 180 days ahead. With `google` it reads 540 days back.
+- `time_zone` is the zone that times are given in.
+- `home` names the places that are not a trip.
+
+The connector refuses a misspelt option, so a typo can't let a private calendar in. The columns for `db` and the details are in `references/chronicle_sync.md`.
+
+The other methods are `get`, `changes`, `propose`, `health` and `describe`. They are the connector interface of [Chronicle](https://github.com/indigokarasu/chronicle-agent-context-and-memory/blob/main/docs/connectors.md), so Chronicle can search your calendar together with everything else it knows, from Hermes, Claude or any other agent. `propose` suggests trips and personal events for memory, and medical appointments only when you ask for them with `"propose": ["travel", "personal", "medical"]`. Chronicle keeps each suggestion for review. Sands works without Chronicle.
 
 ---
 

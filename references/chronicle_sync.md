@@ -33,7 +33,57 @@ To include medical events the user has to turn them on: `"propose": ["travel", "
 
 ## Window
 
-540 days back and 180 days ahead, unless `days_back` and `days_ahead` say otherwise.
+Facts are suggested from 540 days back to 180 days ahead, unless `days_back` and `days_ahead` say otherwise.
+
+For search, a store on this computer (`events`, `mac`, `db`) is read back to its first event, and `google` 540 days back. `"days_back": "all"` reads everything everywhere, and `"days_ahead": "all"` everything ahead, except with `google`, where a repeating event has no end.
+
+## What a record says
+
+```
+when: Tuesday 2027-01-05, 9:00 AM to 10:00 AM (3:00 PM to 4:00 PM Paris time)
+where: Clay Hall
+with: Robin (declined), Sam (no answer yet)
+your answer: you accepted
+calendar: mine
+Bring the blue bowls
+```
+
+- The time is on the calendar's own clock, or on the clock of `time_zone`. The event's own zone follows when its clock shows another hour.
+- "your answer" appears only in a calendar that is surely the user's: `primary` at Google, or one that a Mac says is theirs. In someone else's calendar the answer belongs to that person, who is then listed under "with".
+- The dates of a series have one `group`, the id of the series.
+
+## A calendar on a Mac
+
+`"mac": true` reads the Calendar app's store. A path reads a copy of it. Repeating events come from the list of dates that macOS keeps for about two years on either side of today, and before that from the event's own repeat rule. An event that comes back every year without end, such as a birthday, is listed for those years only. An event from Google has the same id as with `google`, if the calendar has the same name.
+
+Set `time_zone` on a computer that travels. Without it, every time is given on the computer's clock, and all records change when that clock does.
+
+## A calendar in a database
+
+`"db": "/path/to/events.db"` reads the table `events`. `{"path": ..., "table": ..., "columns": {"title": "subject"}}` names another table or view, and columns with other names. The connector finds these names without being told:
+
+| Column | Usual names | What it holds |
+|---|---|---|
+| `id` | `event_id`, `id` | **required** |
+| `title` | `summary`, `title` | **required** |
+| `start` | `start` | **required**: `2027-01-05`, or `2027-01-05T09:00:00-05:00` |
+| `end` | `end` | the same. For an all-day event the day after its last, as at Google |
+| `all_day` | `all_day` | 0 or 1. Not needed when `start` is only a day |
+| `calendar` | `calendar_name`, `calendar` | the name for `skip_calendars` |
+| `where` | `location`, `place` | |
+| `people` | `attendees`, `people`, `attendee_names` | names with commas between, or a JSON list of `{"name", "email", "response", "self"}` |
+| `answer` | `answer` | what the user answered: `accepted`, `declined`, `tentative` or `needsAction` |
+| `note` | `description`, `notes`, `note` | |
+| `series` | `recurring_event_id`, `series` | the same for all dates of a repeating event |
+| `time_zone` | `time_zone` | the event's own zone |
+| `status` | `status` | `cancelled` leaves the event out |
+| `link`, `updated` | `html_link` or `link`, `updated` | |
+
+A time in UTC is given on the clock of `time_zone`. If that isn't set, the connector uses the event's own zone, and after that the computer's.
+
+## Reading Google
+
+The connector reads every calendar in full once a day. In between, a program that keeps running, such as Chronicle's server, asks Google only for what changed. Chronicle still gets the full list each time, so a deleted event, or a calendar you now leave out, is gone at the next refresh.
 
 ## Value text
 
